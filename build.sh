@@ -5,7 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ID=com.rsgoksel.claude-ceviri
 APP="$HOME/Applications/Claude Çeviri.app"
-CONF="$HOME/.config/claude-ceviri"
 AGENT="$HOME/Library/LaunchAgents/$ID.plist"
 
 if ! xcode-select -p >/dev/null 2>&1; then
@@ -20,11 +19,11 @@ if [ -z "$CLAUDE" ]; then
 fi
 
 mkdir -p build
-swiftc -O -swift-version 5 main.swift -o build/ClaudeCeviri
+swiftc -O -swift-version 5 Sources/*.swift -o build/ClaudeCeviri
 [ "${1:-}" = "--only-build" ] && exit 0
 
 launchctl bootout "gui/$UID/$ID" 2>/dev/null || true
-mkdir -p "$APP/Contents/MacOS" "$CONF" "$(dirname "$AGENT")"
+mkdir -p "$APP/Contents/MacOS" "$(dirname "$AGENT")"
 cp build/ClaudeCeviri "$APP/Contents/MacOS/ClaudeCeviri"
 cat > "$APP/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
@@ -34,7 +33,7 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>CFBundleName</key><string>Claude Çeviri</string>
 <key>CFBundleExecutable</key><string>ClaudeCeviri</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
@@ -42,9 +41,6 @@ P
 codesign --force --sign - "$APP"
 # Eski derlemeye ait izin kaydı artık geçersiz; silinmezse ayarda açık görünür ama çalışmaz.
 tccutil reset Accessibility "$ID" >/dev/null || true
-# Var olan prompt ve ayarların üstüne yazma.
-[ -f "$CONF/prompt.md" ] || cp prompt.default.md "$CONF/prompt.md"
-[ -f "$CONF/config.json" ] || echo '{"effort":"low","mode":"replace","model":"sonnet"}' > "$CONF/config.json"
 cat > "$AGENT" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

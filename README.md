@@ -1,13 +1,15 @@
 # Claude Çeviri
 
-Mac'te herhangi bir uygulamada metni seç, **⌃⌘O**'ya bas: İngilizcesi seçimin yerine yazılır.
+Mac'te herhangi bir uygulamada metni seç, kısayola bas: Claude metni işler, sonucu üzerine yazar ya da popup'ta gösterir.
 
-Çeviriyi, bilgisayarında giriş yapılmış Claude Code üzerinden **Claude aboneliğin** yapar. API anahtarı gerekmez. Bir çeviri yaklaşık 1 saniye sürer.
+| İşlev | Varsayılan kısayol | Ne yapar |
+|---|---|---|
+| Çeviri | ⌃⌘O | Türkçeyi doğal İngilizceye çevirir. Yazım hatalarını ve ş/ğ/ı olmadan yazılmış Türkçeyi anlar. |
+| Proof | ⌃⌘P | Metni kendi dilinde düzeltir: yazım, dilbilgisi, noktalama, bozuk cümleler. Doğru cümlelere, atıflara, denklemlere ve LaTeX komutlarına dokunmaz. |
 
-- Yazım hatalarını, eksik harfleri ve ş/ğ/ı olmadan yazılmış Türkçeyi anlar, hatayı İngilizceye taşımaz.
-- Samimi dili samimi, resmi dili resmi bırakır. Koda, linklere, dosya yollarına ve biçime dokunmaz.
-- Seçilen metin zaten İngilizceyse yazım ve dilbilgisi hatalarını düzeltir.
-- Çeviriyi panoya da kopyalar ve ekranın altında kısa bir balonda gösterir.
+Her işlevin kısayolunu, prompt'unu, modelini ve sonucun nasıl verileceğini değiştirebilir, kendi işlevlerini ekleyebilirsin.
+
+İşi, bilgisayarında giriş yapılmış Claude Code üzerinden **senin Claude aboneliğin** yapar. API anahtarı gerekmez. Kısa bir metin yaklaşık 1 saniye sürer.
 
 ## Gerekenler
 
@@ -29,33 +31,32 @@ Betik uygulamayı derler, `~/Applications/Claude Çeviri.app` olarak kurar, baş
 
 **Son adım, izin:** Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik → **Claude Çeviri**'yi aç. Uygulama seçili metni kopyalamak ve çeviriyi yapıştırmak için bu izne ihtiyaç duyar. Listede yoksa **+** düğmesine bas, ⌘⇧G ile `~/Applications/Claude Çeviri.app` yolunu seç.
 
-⌃⌘O'yu Raycast gibi başka bir uygulama kullanıyorsa oradan kaldır, yoksa ikisi birden çalışabilir.
+⌃⌘O veya ⌃⌘P'yi Raycast gibi başka bir uygulama kullanıyorsa oradan kaldır ya da Ayarlar'dan başka bir kısayol seç, yoksa ikisi birden çalışabilir.
 
 ## Kullanım
 
-1. Metni seç, ⌃⌘O'ya bas ve tuşları bırak.
-2. "Çevriliyor…" balonu çıkar, ardından çeviri seçimin yerine yazılır.
+1. Metni seç, kısayola bas ve tuşları bırak. Menü çubuğundaki çeviri simgesinden de çalıştırabilirsin.
+2. Sonuç, işlevin ayarına göre metnin üzerine yazılır ya da imlecin yanında popup'ta açılır. Popup Esc ile veya dışarı tıklayınca kapanır.
 
-Çeviri panoda da kalır. Web sayfası veya PDF gibi yazılamayan bir yerdeysen ⌘V ile istediğin yere yapıştır. Panodaki eski içerik silinir.
+Sonuç her durumda panoda da kalır ve panodaki eski içeriğin yerini alır. Web sayfası veya PDF gibi yazılamayan bir yerdeysen ⌘V ile istediğin yere yapıştır.
 
-Çeviri bitmeden başka uygulamaya geçersen yapıştırma yapılmaz, sonuç yalnızca balonda ve panoda olur.
+Sonuç gelmeden başka uygulamaya geçersen üzerine yazılmaz, popup'ta gösterilir.
 
 ## Ayarlar
 
-Menü çubuğundaki çeviri simgesinden prompt'u düzenleyebilir ve yapıştırmayı kapatabilirsin. Dosyalar `~/.config/claude-ceviri/` klasöründedir:
+Menü çubuğundaki çeviri simgesi → **Ayarlar…**
 
-| Dosya | İçerik |
+| Ayar | Açıklama |
 |---|---|
-| `prompt.md` | Çeviri talimatı. Kaydedince geçerli olur, yeniden derleme gerekmez. |
-| `config.json` | `model` (`sonnet`, `haiku`, `opus`), `effort` (`low`, `medium`, `high`), `mode` (`replace`: seçimin yerine yaz, `panel`: yalnızca göster ve kopyala) |
+| Kısayol | Düğmeye tıkla, yeni tuşlara bas. Vazgeçmek için Esc. |
+| Sonuç | *Metnin üzerine yaz* veya *Popup'ta göster* |
+| Model | Sonnet hızlı ve çoğu iş için yeterli. Opus abonelik limitini daha çok kullanır. |
+| Reasoning | Claude'un yanıttan önce ne kadar düşüneceği: Düşük, Orta, Yüksek, Çok yüksek, En yüksek. Çeviri ve proof için Düşük genellikle yeterlidir. Yüksek düzeyler daha yavaştır ve limiti daha çok kullanır. |
+| Prompt | Seçili metne ne yapılacağı. Türkçe de yazılabilir, hemen geçerli olur. *Varsayılana dön* hazır prompt'u geri getirir. |
 
-`build.sh` var olan prompt ve ayarların üstüne yazmaz. Repodaki prompt'a dönmek için:
+Yeni işlev eklemek için sol alttaki **+** düğmesine bas. Örnek prompt: "Bunu tek cümlede özetle".
 
-```bash
-cp prompt.default.md ~/.config/claude-ceviri/prompt.md
-```
-
-Kısayolu değiştirmek için `main.swift` içindeki `RegisterEventHotKey` satırını düzenleyip `./build.sh` çalıştır.
+Ayarlar `~/.config/claude-ceviri/config.json` dosyasında tutulur ve güncellemede korunur. 1.0 sürümünün ayarları ve değiştirilmiş prompt'u Çeviri işlevine aktarılır.
 
 ## Güncelleme
 
@@ -69,15 +70,15 @@ Her derlemeden sonra Erişilebilirlik iznini yeniden açman gerekir. Uygulama ge
 
 | Belirti | Çözüm |
 |---|---|
-| ⌃⌘O hiçbir şey yapmıyor | Menü çubuğunda simge var mı bak. Yoksa: `launchctl kickstart -k gui/$(id -u)/com.rsgoksel.claude-ceviri` |
+| Kısayol hiçbir şey yapmıyor | Menü çubuğunda simge var mı bak. Yoksa: `launchctl kickstart -k gui/$(id -u)/com.rsgoksel.claude-ceviri` |
 | "Erişilebilirlik'te Claude Çeviri'yi aç" | İzni ver. Açık görünüyorsa kapatıp yeniden aç. |
-| "Önce çevrilecek metni seç" | Seçim yok veya uygulama ⌘C ile kopyalamaya izin vermiyor. |
-| "Çevrilemedi: …" | Çoğunlukla Claude girişinin süresi dolmuştur: `claude auth login` |
+| "Önce bir metin seç" | Seçim yok veya uygulama ⌘C ile kopyalamaya izin vermiyor. |
+| "… olmadı: …" | Çoğunlukla Claude girişinin süresi dolmuştur: `claude auth login` |
 
-Uygulamayı ve kısayolu karıştırmadan yalnızca çeviriyi denemek için:
+Uygulamayı ve kısayolu karıştırmadan bir işlevi denemek için adını ver:
 
 ```bash
-echo "yarn toplntı var" | ./build/ClaudeCeviri --translate
+echo "yarn toplntı var" | ./build/ClaudeCeviri --run Çeviri
 ```
 
 ## Kaldırma
@@ -90,6 +91,8 @@ rm -r ~/Applications/"Claude Çeviri.app" ~/.config/claude-ceviri
 
 ## Nasıl çalışır
 
-Tek dosyalık bir Swift uygulaması (`main.swift`). Arkada her zaman hazır bekleyen bir `claude -p` süreci tutar; bu, kısa bir metinde süreyi yaklaşık 1,3 saniyeden 0,75 saniyeye indirir. Her çeviri bu süreci kullanıp kapatır, yerine hemen yenisi açılır. Böylece metinler birbirine karışmaz. Süreç araçlar, MCP sunucuları ve kullanıcı ayarları kapalı olarak çalışır; oturum diske kaydedilmez.
+Küçük bir Swift uygulaması (`Sources/`). Xcode gerekmez, komut satırı araçları yeter.
 
-Seçilen metin çeviri için Anthropic'e gönderilir. Uygulama ve bekleyen süreç birlikte yaklaşık 145 MB bellek kullanır.
+Arkada her zaman hazır bekleyen bir `claude -p` süreci tutar; bu, kısa bir metinde süreyi yaklaşık 1,3 saniyeden 0,75 saniyeye indirir. Her işlem bu süreci kullanıp kapatır, yerine hemen yenisi açılır. Böylece metinler birbirine karışmaz. Aynı modeli ve reasoning düzeyini kullanan işlevler tek süreci paylaşır, her farklı seçim için bir süreç daha bekler (yaklaşık 100 MB bellek). Süreç araçlar, MCP sunucuları ve kullanıcı ayarları kapalı olarak çalışır; oturum diske kaydedilmez.
+
+Seçilen metin işlenmek üzere Anthropic'e gönderilir.
