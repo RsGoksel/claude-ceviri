@@ -4,7 +4,7 @@ Mac'te herhangi bir uygulamada metni seç, kısayola bas: Claude metni işler, s
 
 | İşlev | Varsayılan kısayol | Ne yapar |
 |---|---|---|
-| Çeviri | ⌃⌘O | Türkçeyi doğal İngilizceye çevirir. Yazım hatalarını ve ş/ğ/ı olmadan yazılmış Türkçeyi anlar. |
+| Çeviri | ⌃⌘O | Metnin dilini anlar: Türkçeyi İngilizceye, İngilizceyi Türkçeye çevirir. Yazım hatalarını ve ş/ğ/ı olmadan yazılmış Türkçeyi anlar. |
 | Proof | ⌃⌘P | Metni kendi dilinde düzeltir: yazım, dilbilgisi, noktalama, bozuk cümleler. Doğru cümlelere, atıflara, denklemlere ve LaTeX komutlarına dokunmaz. |
 
 Her işlevin kısayolunu, prompt'unu, modelini ve sonucun nasıl verileceğini değiştirebilir, kendi işlevlerini ekleyebilirsin.
@@ -20,12 +20,12 @@ Her işlevin kısayolunu, prompt'unu, modelini ve sonucun nasıl verileceğini d
 ## Kurulum
 
 ```bash
-gh repo clone RsGoksel/claude-ceviri ~/claude-ceviri
+git clone https://github.com/RsGoksel/claude-ceviri.git ~/claude-ceviri
 cd ~/claude-ceviri
 ./build.sh
 ```
 
-Repo private olduğu için önce `gh auth login` ile GitHub'a giriş yapmış olman gerekir.
+Zip olarak aldıysan aç, Terminal'e `bash` ve bir boşluk yaz, `build.sh` dosyasını Terminal'e sürükleyip Enter'a bas.
 
 Betik uygulamayı derler, `~/Applications/Claude Çeviri.app` olarak kurar, başlatır ve Mac her açıldığında çalışacak şekilde ayarlar.
 
@@ -50,7 +50,8 @@ Menü çubuğundaki çeviri simgesi → **Ayarlar…**
 |---|---|
 | Kısayol | Düğmeye tıkla, yeni tuşlara bas. Vazgeçmek için Esc. |
 | Sonuç | *Metnin üzerine yaz* veya *Popup'ta göster* |
-| Model | Sonnet hızlı ve çoğu iş için yeterli. Opus abonelik limitini daha çok kullanır. |
+| Bitince bildirim göster | Üzerine yazdıktan sonra ekranın altında sonucu gösteren balon. Başlangıçta kapalıdır. |
+| Model | Sonnet hızlı ve çoğu iş için yeterli. Opus ve Fable abonelik limitini daha çok kullanır. |
 | Reasoning | Claude'un yanıttan önce ne kadar düşüneceği: Düşük, Orta, Yüksek, Çok yüksek, En yüksek. Çeviri ve proof için Düşük genellikle yeterlidir. Yüksek düzeyler daha yavaştır ve limiti daha çok kullanır. |
 | Prompt | Seçili metne ne yapılacağı. Türkçe de yazılabilir, hemen geçerli olur. *Varsayılana dön* hazır prompt'u geri getirir. |
 
@@ -63,6 +64,8 @@ Ayarlar `~/.config/claude-ceviri/config.json` dosyasında tutulur ve güncelleme
 ```bash
 cd ~/claude-ceviri && git pull && ./build.sh
 ```
+
+Zip kullanıyorsan yeni zip'i kurulumdaki gibi çalıştır. Ayarların korunur.
 
 Her derlemeden sonra Erişilebilirlik iznini yeniden açman gerekir. Uygulama geliştirici sertifikasıyla imzalı olmadığı için macOS her derlemeyi yeni bir uygulama sayar.
 

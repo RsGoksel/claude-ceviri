@@ -1,7 +1,6 @@
 // İşlevler (Çeviri, Proof, …), kısayolları ve diske kaydı.
 import AppKit
 import Carbon.HIToolbox
-import CryptoKit
 
 let home = FileManager.default.homeDirectoryForCurrentUser
 /// Testler gerçek ayarlara dokunmasın diye ortam değişkeniyle değiştirilebilir.
@@ -23,7 +22,7 @@ struct Hotkey: Codable, Equatable {
     func sameKeys(as other: Hotkey) -> Bool { keyCode == other.keyCode && modifiers == other.modifiers }
 }
 
-struct Action: Codable, Equatable, Identifiable {
+struct Action: Equatable, Identifiable {
     enum Output: String, Codable, CaseIterable {
         case replace // seçimin yerine yaz
         case popup // pencerede göster
@@ -35,6 +34,7 @@ struct Action: Codable, Equatable, Identifiable {
     var name: String
     var hotkey: Hotkey?
     var output: Output
+    var notifies = false // üzerine yazdıktan sonra bilgi balonu göster
     var model = "sonnet"
     var effort = "low"
     var prompt: String
@@ -52,13 +52,44 @@ struct Action: Codable, Equatable, Identifiable {
     static let builtIn = [translate, proof]
 }
 
+extension Action: Codable {
+    private enum Key: String, CodingKey { case id, name, hotkey, output, notifies, model, effort, prompt }
+
+    private static func standardPrompt(for id: String) -> String? { builtIn.first { $0.id == id }?.prompt }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: Key.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        hotkey = try values.decodeIfPresent(Hotkey.self, forKey: .hotkey)
+        output = try values.decode(Output.self, forKey: .output)
+        notifies = try values.decodeIfPresent(Bool.self, forKey: .notifies) ?? false
+        model = try values.decodeIfPresent(String.self, forKey: .model) ?? "sonnet"
+        effort = try values.decodeIfPresent(String.self, forKey: .effort) ?? "low"
+        let stored = try values.decodeIfPresent(String.self, forKey: .prompt)
+        prompt = stored.flatMap { Prompts.isRetired($0) ? nil : $0 } ?? Action.standardPrompt(for: id) ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: Key.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encodeIfPresent(hotkey, forKey: .hotkey)
+        try values.encode(output, forKey: .output)
+        try values.encode(notifies, forKey: .notifies)
+        try values.encode(model, forKey: .model)
+        try values.encode(effort, forKey: .effort)
+        // Varsayılan prompt yazılmaz, böylece güncellemede iyileşen hali kendiliğinden gelir.
+        if prompt != Action.standardPrompt(for: id) { try values.encode(prompt, forKey: .prompt) }
+    }
+}
+
 final class Store: ObservableObject {
     private struct File: Codable { var actions: [Action] }
     /// 1.0 sürümünün tek işlevli ayar dosyası.
     private struct OldFile: Codable { var model, effort, mode: String? }
 
     private static let fileURL = configDir.appendingPathComponent("config.json")
-    private static let oldDefaultPromptDigest = "0e0052fae7ea414625c03318f178c8c4b58b9a7f59f12c40f74d327bba96f715"
     private static let oldPromptURL = configDir.appendingPathComponent("prompt.md")
 
     @Published var actions: [Action] {
@@ -88,9 +119,7 @@ final class Store: ObservableObject {
             Store.setAside(Store.fileURL, as: "config.bozuk.json")
         }
         if let prompt = try? String(contentsOf: Store.oldPromptURL, encoding: .utf8), !prompt.isBlank {
-            // Elle değiştirilmemişse yeni varsayılanı kullan.
-            let digest = SHA256.hash(data: Data(prompt.utf8)).map { String(format: "%02x", $0) }.joined()
-            if digest != Store.oldDefaultPromptDigest { translate.prompt = prompt }
+            if !Prompts.isRetired(prompt) { translate.prompt = prompt }
             Store.setAside(Store.oldPromptURL, as: "prompt.eski.md")
         }
         actions = [translate, .proof]

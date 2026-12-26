@@ -174,6 +174,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let trailing = String(original.reversed().prefix { $0.isWhitespace }.reversed())
         pasteboard.setString(leading + output + trailing, forType: .string)
         pressCommand(kVK_ANSI_V)
+        guard action.notifies else { return hud.hide() }
         let preview = output.count > 300 ? output.prefix(300) + "…" : output[...]
         hud.show("✓ \(action.name) tamam, panoya da kopyalandı\n\n\(preview)", for: min(8, max(3, Double(preview.count) / 25)))
     }

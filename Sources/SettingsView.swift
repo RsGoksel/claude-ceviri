@@ -81,7 +81,7 @@ private struct ActionForm: View {
     let store: Store
     let hotkeys: HotkeyCenter
 
-    private static let models = [("sonnet", "Sonnet (önerilen)"), ("haiku", "Haiku"), ("opus", "Opus")]
+    private static let models = [("sonnet", "Sonnet (önerilen)"), ("haiku", "Haiku"), ("opus", "Opus"), ("fable", "Fable")]
     private static let efforts = [("low", "Düşük (en hızlı)"), ("medium", "Orta"), ("high", "Yüksek"),
                                   ("xhigh", "Çok yüksek"), ("max", "En yüksek (en yavaş)")]
     private var defaultPrompt: String? { Action.builtIn.first { $0.id == action.id }?.prompt }
@@ -93,6 +93,9 @@ private struct ActionForm: View {
                 LabeledContent("Kısayol") { HotkeyRecorder(action: $action, store: store, hotkeys: hotkeys) }
                 Picker("Sonuç", selection: $action.output) {
                     ForEach(Action.Output.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                if action.output == .replace {
+                    Toggle("Bitince bildirim göster", isOn: $action.notifies)
                 }
                 Picker("Model", selection: $action.model) {
                     ForEach(Self.models, id: \.0) { Text($0.1).tag($0.0) }
